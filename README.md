@@ -1,19 +1,38 @@
 # Clue Log
 
-A small field notebook for puzzle-game clues. Add notes, topics, locations, images, completion state, and links; search with combined filters; explore linked notes on the clue map.
+Keep track of clues, and how they connect, in puzzle games like Blue Prince.
 
-## Run locally
+Use it at **https://coderkearns.github.io/cluelog/**
 
-Open `index.html` in a modern browser. No build step or server needed. Run tests with `bun test`.
+- **Clues** have a title and, if you want them, details, images, topics, where you learned it, links to other clues, and a "used" checkbox. Add images from files or paste a screenshot.
+- **Links** go both ways. Pick clues under "Linked clues", or type `[[` in the details to link one by title. Renaming a clue updates those links.
+- **Clues view** shows each clue as a room. The wall colour is its first topic, and each doorway is a linked clue.
+- **Map view** shows how clues connect. Drag to move, scroll or pinch to zoom.
 
 ## Search
 
-Plain words search titles, details, locations, and topics. Add `topic:`, `location:`, `title:`, or `used:true` / `used:false` filters. Filters combine. Quote values with spaces, such as `topic:"Blue Prince" location:"West Gallery"`.
+Plain words search the title, details, topics and location. Every term must match.
 
-## Data
+| Filter | Finds clues |
+| --- | --- |
+| `topic:paint` | with a topic containing "paint" |
+| `topic:"paintings"` | with exactly that topic |
+| `location:"Mail Room"` | learned at that place |
+| `link:safe` | linked to a clue with "safe" in its title |
+| `used:no` | you have not used yet (or `used:yes`) |
+| `title:` / `text:` | with words in the title or details |
 
-Clues and notebook name stay in this browser's local storage. Use **Export** for a JSON backup; **Import** replaces the current notebook after confirmation. Data does not sync between browsers or devices. Images are stored as data URLs, so large images can use browser storage quickly.
+## Your data
 
-## GitHub Pages
+Clues and images are stored in this browser with IndexedDB. Nothing is uploaded, and nothing syncs between devices. Clearing the site's data deletes your clues, so use **Save backup** now and then. **Load backup** adds the clues in the file and keeps the ones you already have.
 
-The `main` branch deploys the static app through `.github/workflows/pages.yml`. Enable GitHub Actions as the Pages source in repository settings if it is not already enabled.
+## Development
+
+Plain HTML, CSS and JavaScript modules with no build step.
+
+```sh
+python3 -m http.server 4173   # then open http://localhost:4173
+bun test
+```
+
+Pushing to `main` deploys to GitHub Pages.
