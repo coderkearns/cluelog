@@ -10,6 +10,7 @@ export function parseQuery(query) {
     .map(([, field = "any", quoted, close, bare]) => ({
       field: field.toLowerCase(),
       value: fold(quoted ?? bare),
+      text: (quoted ?? bare).trim(),
       exact: Boolean(close)
     }))
     .filter(term => term.value && !BARE_FIELD.test(term.value));
@@ -39,6 +40,31 @@ export function addTopic(topics, text, known = []) {
   const topic = text.trim();
   if (!topic || topics.some(item => fold(item) === fold(topic))) return topics;
   return [...topics, known.find(item => fold(item) === fold(topic)) ?? topic];
+}
+
+// Starting fields for a clue added while the search has filters. Plain words are a search, not a filter.
+export function clueFromFilters(terms, clues) {
+  const of = field => terms.filter(term => term.field === field);
+  // A half-typed value stands for the one known name it matches, and is skipped when it matches several.
+  const known = ({ value, exact }, names) => {
+    const same = names.find(name => fold(name) === value);
+    const near = exact || same ? [] : [...new Set(names.filter(name => fold(name).includes(value)))];
+    return { name: same ?? (near.length === 1 ? near[0] : undefined), unclear: near.length > 1 };
+  };
+  const named = (field, names) => of(field).flatMap(term => {
+    const { name, unclear } = known(term, names);
+    return unclear ? [] : [name ?? term.text];
+  });
+  const titles = clues.map(clue => clue.title);
+  return {
+    title: of("title").map(term => term.text).join(" "),
+    text: of("text").map(term => term.text).join(" "),
+    topics: named("topic", clues.flatMap(clue => clue.topics)).reduce((topics, topic) => addTopic(topics, topic), []),
+    location: named("location", clues.map(clue => clue.location).filter(Boolean))[0] ?? "",
+    links: [...new Set(of("link").map(term => known(term, titles).name).filter(Boolean).map(title => findByTitle(clues, title).id))],
+    images: [],
+    used: of("used").some(({ value }) => "yes".startsWith(value) || "true".startsWith(value))
+  };
 }
 
 export const findByTitle = (clues, title) => clues.find(clue => fold(clue.title) === fold(title));

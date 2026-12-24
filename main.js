@@ -1,4 +1,4 @@
-import { addTopic, connections, filterTerm, findByTitle, fold, matches, parseQuery, renameTextLinks, TEXT_LINK } from "./clues.js";
+import { addTopic, clueFromFilters, connections, filterTerm, findByTitle, fold, matches, parseQuery, renameTextLinks, TEXT_LINK } from "./clues.js";
 import { backupFile, loadClues, reviveClue, writeClues } from "./db.js";
 import { createMap } from "./map.js";
 import { autofill, colorTopics, h, imageUrl, search, tagField, wallColor } from "./ui.js";
@@ -222,20 +222,21 @@ function editClue(clue) {
   if (!canLeave()) return;
   const id = clue?.id ?? crypto.randomUUID();
   const others = clues.filter(other => other.id !== id);
+  const start = clue ?? clueFromFilters(parseQuery(query.value), clues);
   const touch = () => { dirty = true; };
-  let images = [...(clue?.images ?? [])], reading = Promise.resolve();
+  let images = [...start.images], reading = Promise.resolve();
 
-  const title = h("input", { id: "title", type: "text", value: clue?.title ?? "", required: true, maxLength: 120, pattern: ".*\\S.*", title: "Give the clue a title", autocomplete: "off" });
-  const text = h("textarea", { id: "text", rows: 6, value: clue?.text ?? "" });
-  const place = h("input", { id: "location", type: "text", value: clue?.location ?? "" });
-  const used = h("input", { type: "checkbox", checked: clue?.used ?? false });
+  const title = h("input", { id: "title", type: "text", value: start.title, required: true, maxLength: 120, pattern: ".*\\S.*", title: "Give the clue a title", autocomplete: "off" });
+  const text = h("textarea", { id: "text", rows: 6, value: start.text });
+  const place = h("input", { id: "location", type: "text", value: start.location });
+  const used = h("input", { type: "checkbox", checked: start.used });
   const thumbs = h("div", { className: "thumbs" });
   const save = h("button", { className: "primary" }, "Save clue");
   const textBox = h("div", { className: "combo" }, text), placeBox = h("div", { className: "combo" }, place);
 
   const topicField = tagField({
     id: "topics", label: "Topics", hint: "Press Enter or comma after each topic.",
-    tags: clue?.topics ?? [], onchange: touch,
+    tags: start.topics, onchange: touch,
     choices: chosen => topics().filter(topic => !chosen.includes(topic)),
     add: (tags, value) => addTopic(tags, value, topics())
   });
@@ -248,7 +249,7 @@ function editClue(clue) {
   });
   const linkField = tagField({
     id: "links", label: "Linked clues", first: true,
-    tags: others.filter(other => clue?.links.includes(other.id) || other.links.includes(id)).map(other => other.id), onchange: touch,
+    tags: others.filter(other => start.links.includes(other.id) || other.links.includes(id)).map(other => other.id), onchange: touch,
     name: other => byId(other)?.title ?? "Deleted clue",
     choices: chosen => others.filter(other => !chosen.includes(other.id)).map(other => other.title),
     add: (tags, value) => {

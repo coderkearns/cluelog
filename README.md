@@ -22,6 +22,8 @@ Plain words search the title, details, topics and location. Every term must matc
 | `used:no` | you have not used yet (or `used:yes`) |
 | `title:` / `text:` | with words in the title or details |
 
+**Add clue** starts the new clue with the filters you have set, such as its topics and location. Plain words are not copied.
+
 ## Your data
 
 Clues and images are stored in this browser with IndexedDB. Nothing is uploaded, and nothing syncs between devices. Clearing the site's data deletes your clues, so use **Save backup** now and then. **Load backup** adds the clues in the file and keeps the ones you already have.

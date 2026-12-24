@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { addTopic, CARD, cleanClue, connections, filterTerm, layout, matches, parseQuery, renameTextLinks } from "./clues.js";
+import { addTopic, CARD, cleanClue, clueFromFilters, connections, filterTerm, layout, matches, parseQuery, renameTextLinks } from "./clues.js";
 
 const clue = cleanClue({ id: "one", title: "The blue door", text: "A portrait points east", topics: ["doors", "Mail Room"], location: "West Gallery", used: true });
 const finds = (query, linked) => matches(clue, parseQuery(query), linked);
@@ -37,6 +37,29 @@ describe("search", () => {
   test("a generated filter finds values containing quotes", () => {
     const quoted = cleanClue({ title: "Note", topics: ['the "red" letter'] });
     expect(matches(quoted, parseQuery(filterTerm("topic", 'the "red" letter')))).toBe(true);
+  });
+});
+
+describe("new clue from filters", () => {
+  const clues = [
+    cleanClue({ id: "a", title: "Safe code", topics: ["Safes", "paintings"], location: "Mail Room" }),
+    cleanClue({ id: "b", title: "Key", topics: ["papers"], location: "Study" })
+  ];
+  const start = query => clueFromFilters(parseQuery(query), clues);
+  test("applies every filter, so the new clue matches the search", () => {
+    const query = 'topic:"safes" topic:papers location:"mail room" link:"safe code" used:yes title:Vault text:dial';
+    expect(start(query)).toEqual({ title: "Vault", text: "dial", topics: ["Safes", "papers"], location: "Mail Room", links: ["a"], images: [], used: true });
+    expect(matches(cleanClue(start(query)), parseQuery(query), ["Safe code"])).toBe(true);
+  });
+  test("completes a half-typed value only when one name fits", () => {
+    expect(start("topic:paint location:mail link:saf")).toMatchObject({ topics: ["paintings"], location: "Mail Room", links: ["a"] });
+    expect(start("topic:pa").topics).toEqual([]);
+  });
+  test("keeps the typed spelling of new names, but cannot link to an unknown clue", () => {
+    expect(start('topic:"Red Doors" location:Attic link:nothing')).toMatchObject({ topics: ["Red Doors"], location: "Attic", links: [] });
+  });
+  test("starts empty for plain words, used:no and unfinished filters", () => {
+    expect(start("safe used:no topic:")).toEqual({ title: "", text: "", topics: [], location: "", links: [], images: [], used: false });
   });
 });
 
