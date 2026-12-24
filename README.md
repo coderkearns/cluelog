@@ -28,6 +28,16 @@ Plain words search the title, details, topics and location. Every term must matc
 
 Clues and images are stored in this browser with IndexedDB. Nothing is uploaded, and nothing syncs between devices. Clearing the site's data deletes your clues, so use **Save backup** now and then. **Load backup** adds the clues in the file and keeps the ones you already have.
 
+## Editing a backup with an agent
+
+`tools/clue.js` reads and edits a backup file from the command line. It needs [Bun](https://bun.sh).
+
+1. Choose **Save backup** and move the file into this folder. Git ignores it.
+2. Tell your agent to run `tools/clue.js skill`, then what you want done.
+3. Choose **Load backup** and pick the same file. Clues deleted with the tool are deleted here too, after you confirm.
+
+Loading replaces any clue you changed in the app since saving the backup. The first edit keeps the original file as `.bak`.
+
 ## Development
 
 Plain HTML, CSS and JavaScript modules with no build step.
