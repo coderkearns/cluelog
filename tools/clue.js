@@ -6,8 +6,10 @@ import { addTopic, cleanClue, connections, findByTitle, fold, matches, parseQuer
 
 const SKILL = `Clue Log CLI: read and edit a backup of puzzle-game clues.
 Run as tools/clue.js CMD. Uses the only clue-log*.json in the current folder, else add -f FILE.
+No backup to work from? Run new, then add clues.
 Do not open the JSON itself: it holds base64 images and will flood your context.
 
+new                   start an empty file: clue-log-new.json, or the -f FILE
 ls [-l] [FILTER...]   list clues, oldest first; -l adds full text
 cat REF...            full clues
 tags                  topics and locations in use, with counts
@@ -28,8 +30,8 @@ Links go both ways. [[Exact title]] in text links too; title= updates those ment
   tools/clue.js set 4f2a 9c1d topic+=dates used=yes
 
 Start with tags and ls. Reuse existing topic and location names. add and set print the result, so do not re-read.
-Edits change the file in place. The first edit keeps the original as FILE.bak.
-When done, tell the user to choose Load backup in Clue Log and pick the file. It replaces clues they changed there since saving the backup.`;
+Edits change the file in place. The first edit of an app backup keeps the original as FILE.bak.
+When done, tell the user to choose Load backup in Clue Log and pick the file. It replaces clues they changed there since saving the backup. Clues from a new file are added to the ones they have.`;
 
 const fail = message => { throw new Error(message); };
 
@@ -161,6 +163,12 @@ const terms = args => args.flatMap(arg => parseQuery(arg.replace(/^(\w+:)([^":]*
 
 const commands = {
   skill: () => SKILL,
+  new(file = "clue-log-new.json", args) {
+    if (args.length) fail("usage: new, or -f FILE new");
+    try { writeFileSync(file, '{"format":"cluelog","version":2,"deleted":[],"clues":[]}', { flag: "wx" }); }
+    catch (error) { fail(error.code === "EEXIST" ? `${file} already exists` : error.message); }
+    return `created ${file}`;
+  },
   ls(file, args) {
     const long = args.includes("-l"), wanted = terms(args.filter(arg => arg !== "-l"));
     const { clues } = load(file), linked = connections(clues), titles = new Map(clues.map(clue => [clue.id, clue.title]));
@@ -228,7 +236,7 @@ try {
   const chosen = at < 0 ? undefined : args.splice(at, 2)[1] ?? fail("-f needs a file");
   const name = args.shift();
   if (!Object.hasOwn(commands, name ?? "")) fail(`usage: tools/clue.js ${Object.keys(commands).join("|")}. Start with skill.`);
-  console.log(await commands[name](name === "skill" ? null : chosen ?? findFile(), args));
+  console.log(await commands[name](chosen ?? (["skill", "new"].includes(name) ? undefined : findFile()), args));
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

@@ -36,6 +36,8 @@ Clues and images are stored in this browser with IndexedDB. Nothing is uploaded,
 2. Tell your agent to run `tools/clue.js skill`, then what you want done.
 3. Choose **Load backup** and pick the same file. Clues deleted with the tool are deleted here too, after you confirm.
 
+To start from scratch instead, skip step 1: `tools/clue.js new` makes an empty `clue-log-new.json`. Loading it adds its clues to the ones you have.
+
 Loading replaces any clue you changed in the app since saving the backup. The first edit keeps the original file as `.bak`.
 
 ## Development

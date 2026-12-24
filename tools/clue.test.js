@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -87,6 +87,25 @@ test("img writes real image files", async () => {
   const { out } = await run("img", "aaaa1");
   expect(out).toEndWith("1.png");
   expect(readFileSync(out).toString("base64")).toBe("iVBORw0KGgo=");
+});
+
+test("new starts an empty file that the other commands pick up", async () => {
+  rmSync(file);
+  expect((await run("new")).out).toBe("created clue-log-new.json");
+  file = join(folder, "clue-log-new.json");
+  expect((await run("ls")).out).toBe("no clues");
+  await run("add", "First", "topic=maps");
+  expect((await run("add", "Second", "link=First")).out).toMatch(/^\S+ Second >\S+$/);
+  expect(saved()).toMatchObject({ format: "cluelog", version: 2, deleted: [], clues: [{ title: "First", topics: ["maps"] }, { title: "Second" }] });
+  expect(existsSync(`${file}.bak`)).toBe(false);
+});
+
+test("new never overwrites a file", async () => {
+  const before = readFileSync(file, "utf8");
+  expect(await run("-f", file, "new")).toEqual({ out: "", err: `${file} already exists`, code: 1 });
+  expect((await run("new", "other.json")).code).toBe(1);
+  expect(readFileSync(file, "utf8")).toBe(before);
+  expect((await run("-f", "other.json", "new")).out).toBe("created other.json");
 });
 
 test("asks which file when there are several", async () => {
