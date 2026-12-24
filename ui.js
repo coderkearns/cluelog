@@ -12,12 +12,15 @@ export function h(tag, props = {}, ...children) {
 
 const WALLS = ["#6fa8ff", "#63c58a", "#b99af5", "#f0cf5a", "#f2858a", "#4fc4cf", "#f0a3cb"];
 
-// Hashed, so a topic keeps its colour when other topics come and go.
+let order = [];
+
+// Colours go out oldest topic first, so new topics don't recolour old ones and the first seven all differ.
+export function colorTopics(clues) {
+  order = [...new Set(clues.flatMap(clue => clue.topics.map(fold)))];
+}
+
 export function wallColor(topic) {
-  if (!topic) return "#9db4de";
-  let hash = 0;
-  for (const char of fold(topic)) hash = (hash * 31 + char.codePointAt(0)) >>> 0;
-  return WALLS[hash % WALLS.length];
+  return topic ? WALLS[order.indexOf(fold(topic)) % WALLS.length] : "#9db4de";
 }
 
 const urls = new WeakMap();
@@ -61,6 +64,7 @@ export function autofill(input, { suggest, pick, first = false }) {
     }, option.label, option.hint && h("small", {}, option.hint))));
     list.hidden = !options.length;
     if (combobox) input.setAttribute("aria-expanded", !list.hidden);
+    if (options.length) list.scrollIntoView({ block: "nearest" });
     mark(first && options.length ? 0 : -1);
   };
   const choose = index => {

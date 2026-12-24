@@ -82,7 +82,7 @@ export const CARD = { width: 172, height: 136 };
 
 // Force-directed placement for linked clues, with unlinked clues in rows underneath. Deterministic.
 export function layout(ids, edges) {
-  const spread = 240, stepX = CARD.width + 36, stepY = CARD.height + 36;
+  const spread = 205, stepX = CARD.width + 36, stepY = CARD.height + 36;
   const linked = new Set(edges.flat());
   const nodes = ids.filter(id => linked.has(id)).map((id, i) => {
     const radius = spread * 0.7 * Math.sqrt(i + 0.5);

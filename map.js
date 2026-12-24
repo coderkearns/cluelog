@@ -1,4 +1,4 @@
-import { CARD, layout } from "./clues.js";
+import { CARD, layout, TEXT_LINK } from "./clues.js";
 import { h, imageUrl, wallColor } from "./ui.js";
 
 const clamp = zoom => Math.min(2, Math.max(0.15, zoom));
@@ -59,7 +59,7 @@ export function createMap(root, onOpen) {
         onclick: () => onOpen(clue.id)
       },
         h("strong", {}, clue.title),
-        clue.images.length ? h("img", { src: imageUrl(clue.images[0]), alt: "", draggable: false }) : h("span", {}, clue.text),
+        clue.images.length ? h("img", { src: imageUrl(clue.images[0]), alt: "", draggable: false }) : h("span", {}, clue.text.replace(TEXT_LINK, "$1")),
         clue.used && h("em", {}, "Used"));
     }));
     if (changed) fit(false);

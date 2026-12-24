@@ -1,7 +1,7 @@
 import { addTopic, connections, filterTerm, findByTitle, fold, matches, parseQuery, renameTextLinks, TEXT_LINK } from "./clues.js";
 import { backupFile, loadClues, reviveClue, writeClues } from "./db.js";
 import { createMap } from "./map.js";
-import { autofill, h, imageUrl, search, tagField, wallColor } from "./ui.js";
+import { autofill, colorTopics, h, imageUrl, search, tagField, wallColor } from "./ui.js";
 
 const $ = id => document.getElementById(id);
 const query = $("search"), pane = $("pane"), photo = $("photo");
@@ -27,6 +27,7 @@ function notify(message) {
 function setClues(next) {
   clues = next.sort((a, b) => a.createdAt - b.createdAt);
   linked = connections(clues);
+  colorTopics(clues);
   render();
 }
 
@@ -37,7 +38,7 @@ async function store(changed, removedId) {
     console.error(error);
     notify(error?.name === "QuotaExceededError"
       ? "Not saved: this browser is out of storage space. Free some disk space or remove an image, then save again."
-      : `Not saved: ${error?.message ?? "the browser refused to store the clue"}.`);
+      : `Not saved: ${error?.message || "the browser refused to store the clue"}.`);
     return false;
   }
   const next = new Map([...clues, ...changed].map(clue => [clue.id, clue]));
@@ -134,7 +135,7 @@ function readClue(clue) {
     if (i % 2 === 0) return part;
     const target = findByTitle(clues, part);
     return target
-      ? h("button", { type: "button", className: "text-link", onclick: () => openClue(target.id) }, target.title)
+      ? h("a", { href: "#", className: "text-link", onclick: event => { event.preventDefault(); openClue(target.id); } }, target.title)
       : h("span", { className: "missing", title: "No clue has this title yet" }, part);
   });
   const others = [...linked.get(clue.id)].map(byId);
@@ -160,7 +161,7 @@ function showPhoto(image) {
   photo.showModal();
 }
 
-function filterButton(field, value, count) {
+function filterButton(field, value, count, label = value) {
   const term = filterTerm(field, value);
   return h("button", {
     type: "button",
@@ -171,7 +172,7 @@ function filterButton(field, value, count) {
       query.value = (query.value.includes(term) ? query.value.replace(term, "") : `${query.value} ${term}`).replace(/\s+/g, " ").trim();
       render();
     }
-  }, value, count !== undefined && h("small", {}, count));
+  }, label, count !== undefined && h("small", {}, count));
 }
 
 function notebook() {
@@ -181,9 +182,9 @@ function notebook() {
   return [
     h("h2", { tabIndex: -1 }, clues.length ? plural(clues.length, "clue") : "Your notebook"),
     h("p", {}, clues.length
-      ? `${used} used, ${clues.length - used} still open. Choose filters to combine them.`
+      ? "Choose filters below. A clue must match all of them."
       : "Topics and locations you add will collect here."),
-    ...(clues.length ? group("Used", [filterButton("used", "no", clues.length - used), filterButton("used", "yes", used)]) : []),
+    clues.length > 0 && h("div", { className: "filters" }, filterButton("used", "no", clues.length - used, "Not used"), filterButton("used", "yes", used, "Used")),
     ...group("Topics", topics().map(topic => filterButton("topic", topic, clues.filter(clue => clue.topics.includes(topic)).length))),
     ...group("Learned at", locations().map(place => filterButton("location", place, clues.filter(clue => clue.location === place).length))),
     h("h3", {}, "Backup"),
@@ -191,7 +192,7 @@ function notebook() {
     h("div", { className: "row" },
       clues.length > 0 && h("button", { type: "button", onclick: saveBackup }, "Save backup"),
       h("label", { className: "button" }, loader, "Load backup"))
-  ];
+  ].filter(Boolean);
 }
 
 async function saveBackup() {

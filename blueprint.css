@@ -52,7 +52,8 @@ input[type="text"], textarea {
 }
 textarea { display: block; resize: vertical; }
 ::placeholder { color: var(--faint); opacity: 1; }
-input[type="checkbox"] { width: 1.15em; height: 1.15em; margin: 0; accent-color: var(--chalk); }
+input[type="checkbox"] { appearance: none; flex: none; display: grid; width: 1.15em; height: 1.15em; margin: 0; border: 2px solid var(--chalk); cursor: pointer; }
+input[type="checkbox"]:checked::before { content: ""; margin: 2px; background: var(--chalk); }
 
 /* Header */
 
@@ -86,6 +87,8 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; min-height: 0
 #plan {
   overflow-y: auto; padding: 1.75rem;
   display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.4rem; align-content: start;
+  /* Auto rows would shrink to the rooms' min-height once the plan scrolls. */
+  grid-auto-rows: max-content;
 }
 
 .room {
@@ -134,7 +137,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; min-height: 0
   background: var(--navy); border: 3px solid var(--wall); border-radius: 0;
 }
 .card:hover { background: var(--deep); }
-.card strong { flex: none; padding: .4em .5em .25em; background: var(--wall); color: var(--deep); font-size: .95rem; line-height: 1.1; max-height: 2.95em; overflow: hidden; overflow-wrap: anywhere; }
+.card strong { flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: .4em .5em 0; border-bottom: .25em solid var(--wall); background: var(--wall); color: var(--deep); font-size: 1rem; line-height: 1.1; overflow: hidden; overflow-wrap: anywhere; }
 .card img { flex: 1; width: 100%; min-height: 0; object-fit: cover; }
 .card span { flex: 1; padding: .4em .5em; font: .95rem/1.25 "Alegreya Sans", sans-serif; overflow: hidden; overflow-wrap: anywhere; }
 .card em { position: absolute; right: 0; bottom: 0; padding: .35em .5em .15em; background: var(--deep); font-size: .85rem; font-style: normal; }
@@ -152,8 +155,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; min-height: 0
 #pane h3 { font-size: 1.15rem; margin-top: .8rem; }
 .pane-bar { align-self: stretch; display: flex; justify-content: space-between; }
 .text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
-.text-link { all: unset; display: inline; cursor: pointer; color: var(--signal); text-decoration: underline; text-underline-offset: .15em; }
-.text-link:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+.text-link { color: var(--signal); text-underline-offset: .15em; }
 .missing { text-decoration: underline dashed; text-underline-offset: .15em; color: var(--faint); }
 .filters, .row { display: flex; flex-wrap: wrap; gap: .45rem; }
 .filter { font: inherit; padding: .2em .6em; border-color: transparent; background: #ffffff12; overflow-wrap: anywhere; text-align: left; }
