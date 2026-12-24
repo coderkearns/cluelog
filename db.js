@@ -10,14 +10,14 @@ const database = new Promise((resolve, reject) => {
 });
 
 // One transaction: every change is stored, or none is.
-export async function writeClues(changed, removedId) {
+export async function writeClues(changed, removedIds = []) {
   const transaction = (await database).transaction("clues", "readwrite");
   const store = transaction.objectStore("clues");
   return new Promise((resolve, reject) => {
     transaction.oncomplete = () => resolve();
     transaction.onabort = () => reject(transaction.error);
     for (const clue of changed) store.put(clue);
-    if (removedId) store.delete(removedId);
+    for (const id of removedIds) store.delete(id);
   });
 }
 

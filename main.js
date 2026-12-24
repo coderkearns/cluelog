@@ -31,9 +31,9 @@ function setClues(next) {
   render();
 }
 
-async function store(changed, removedId) {
+async function store(changed, removedIds = []) {
   try {
-    await writeClues(changed, removedId);
+    await writeClues(changed, removedIds);
   } catch (error) {
     console.error(error);
     notify(error?.name === "QuotaExceededError"
@@ -42,7 +42,7 @@ async function store(changed, removedId) {
     return false;
   }
   const next = new Map([...clues, ...changed].map(clue => [clue.id, clue]));
-  next.delete(removedId);
+  for (const id of removedIds) next.delete(id);
   setClues([...next.values()]);
   otherTabs.postMessage("changed");
   return true;
@@ -204,9 +204,12 @@ async function saveBackup() {
 }
 
 async function loadBackup(input) {
-  let loaded;
+  let loaded, removed;
   try {
-    loaded = await Promise.all(JSON.parse(await input.files[0].text()).clues.map(reviveClue));
+    const data = JSON.parse(await input.files[0].text());
+    loaded = await Promise.all(data.clues.map(reviveClue));
+    // Written by tools/clue.js. Backups saved by the app have no deletions.
+    removed = (data.deleted ?? []).filter(id => byId(id) && !loaded.some(clue => clue.id === id));
   } catch (error) {
     console.error(error);
     return notify("Not loaded: that file is not a Clue Log backup.");
@@ -215,7 +218,8 @@ async function loadBackup(input) {
   }
   const replaced = loaded.filter(clue => byId(clue.id)).length;
   if (replaced && !confirm(`Replace ${plural(replaced, "clue")} you already have with the backup's version?`)) return;
-  if (await store(loaded)) notify(`Loaded ${plural(loaded.length, "clue")}.`);
+  if (removed.length && !confirm(`This backup also deletes ${plural(removed.length, "clue")}: ${removed.map(id => byId(id).title).join(", ")}. Delete and load?`)) return;
+  if (await store(loaded, removed)) notify(`Loaded ${plural(loaded.length, "clue")}${removed.length ? ` and deleted ${removed.length}` : ""}.`);
 }
 
 /* Editing */
@@ -323,7 +327,7 @@ function editClue(clue) {
   const remove = async () => {
     if (!confirm(`Delete "${clue.title}"? This cannot be undone.`)) return;
     const unlinked = clues.filter(other => other.links.includes(id)).map(other => ({ ...other, links: other.links.filter(link => link !== id) }));
-    if (!await store(unlinked, id)) return;
+    if (!await store(unlinked, [id])) return;
     dirty = false;
     closePane();
   };
