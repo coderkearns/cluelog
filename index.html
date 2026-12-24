@@ -1,49 +1,40 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#172a3a">
-  <meta name="description" content="A field notebook for puzzle-game clues and connections.">
-  <title>Clue Log — Field notes for puzzle games</title>
+  <meta name="theme-color" content="#10264f">
+  <meta name="description" content="Keep track of clues, and how they connect, in puzzle games like Blue Prince.">
+  <title>Clue Log</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2310264f'/%3E%3Cpath d='M18 26h8V6H6v20h2' fill='none' stroke='%23eaf1fd' stroke-width='3'/%3E%3Cpath d='M8 26V16a10 10 0 0 1 10 10' fill='none' stroke='%23ff9d4d' stroke-width='2'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Josefin+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="blueprint.css">
+  <script type="module" src="main.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="Clue Log home"><span class="brand-mark">C</span><span>Clue Log</span></a>
-    <div class="game-switch"><span class="game-dot"></span><label for="game-name">Notebook</label><input id="game-name" aria-label="Notebook name" value="The Blue Prince"></div>
-    <div class="top-actions"><button class="quiet-button" id="export-button" type="button">Export</button><label class="quiet-button import-label" for="import-file">Import<input id="import-file" type="file" accept="application/json"></label><button class="primary-button" id="add-clue" type="button"><span aria-hidden="true">＋</span> New clue</button></div>
+  <header>
+    <h1>Clue Log</h1>
+    <form id="search-form" role="search">
+      <div class="combo"><input id="search" type="text" aria-label="Search clues" placeholder="Search clues" spellcheck="false"></div>
+      <button id="clear-search" type="button" hidden>Clear</button>
+    </form>
+    <div class="views" role="group" aria-label="View">
+      <button id="show-plan" type="button">Clues</button>
+      <button id="show-map" type="button">Map</button>
+    </div>
+    <button id="add" class="primary" type="button">Add clue</button>
   </header>
-  <main class="workspace">
-    <aside class="sidebar">
-      <div class="side-heading">Your notebook</div>
-      <button class="nav-item selected" data-view="clues" type="button"><span class="nav-icon">▤</span> All clues <span id="clue-count" class="nav-count">0</span></button>
-      <button class="nav-item" data-view="graph" type="button"><span class="nav-icon">⌘</span> Clue map</button>
-      <div class="side-rule"></div>
-      <div class="side-heading topic-heading">Topics <button id="clear-topic" class="tiny-clear" type="button" hidden>Clear</button></div>
-      <div id="topic-list" class="topic-list"></div>
-      <div class="sidebar-foot"><span class="save-dot"></span> Saved in this browser</div>
-    </aside>
-    <section class="content">
-      <div class="page-heading"><div><p class="eyebrow" id="view-eyebrow">FIELD NOTES</p><h1 id="view-title">All clues</h1></div><div class="heading-meta"><span id="result-count">0 entries</span><button id="sort-button" class="sort-button" type="button">Newest first <span>⌄</span></button></div></div>
-      <div class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search clues, or try topic:rooms location:library" autocomplete="off" aria-label="Search clues"><kbd>/</kbd><button id="search-help" type="button" aria-label="Search syntax">?</button></div>
-      <p class="search-hint" id="search-hint" hidden>Use <code>topic:</code>, <code>location:</code>, <code>used:true</code>, or plain words. Filters combine.</p>
-      <div id="clue-view"><div id="clue-list" class="clue-list"></div><div id="empty-state" class="empty-state" hidden><div class="empty-mark">✳</div><h2>Your notebook starts here</h2><p>Add a clue, a question, or a detail you do not want to lose.</p><button class="primary-button" id="empty-add" type="button">Add your first clue</button></div></div>
-      <div id="graph-view" class="graph-view" hidden><div class="graph-toolbar"><p>Connections between clues. Select a note to open it.</p><span id="graph-count"></span></div><svg id="graph" role="img" aria-label="Map of clue connections"></svg><div class="graph-empty" id="graph-empty" hidden>Add linked clues to see their connections here.</div></div>
-    </section>
+  <main>
+    <section id="plan" aria-label="Clues"></section>
+    <section id="map" aria-label="Map of linked clues" hidden></section>
+    <aside id="pane" aria-label="Clue details"></aside>
   </main>
-  <dialog id="clue-dialog" class="clue-dialog"><form id="clue-form" method="dialog"><div class="dialog-head"><div><p class="eyebrow">FIELD NOTE</p><h2 id="dialog-title">New clue</h2></div><button class="icon-button" value="cancel" aria-label="Close" type="submit">×</button></div><input type="hidden" id="clue-id"><label class="field-label" for="clue-title">Title</label><input class="text-input title-input" id="clue-title" maxlength="120" required placeholder="What did you find?">
-    <label class="field-label" for="clue-text">Details <span>optional</span></label><textarea class="text-input" id="clue-text" rows="4" placeholder="Write down the clue, theory, or detail…"></textarea>
-    <div class="form-row"><div><label class="field-label" for="clue-topics">Topics <span>comma-separated</span></label><input class="text-input" id="clue-topics" list="topic-suggestions" placeholder="doors, portraits"><datalist id="topic-suggestions"></datalist></div><div><label class="field-label" for="clue-location">Learned at <span>optional</span></label><input class="text-input" id="clue-location" list="location-suggestions" placeholder="The library"><datalist id="location-suggestions"></datalist></div></div>
-    <label class="field-label" for="clue-images">Images <span>optional · stored in this browser</span></label><input id="clue-images" class="file-input" type="file" accept="image/*" multiple><div id="image-preview" class="image-preview"></div>
-    <label class="field-label" for="clue-links">Links to other clues <span>optional</span></label><select id="clue-links" class="text-input" multiple aria-describedby="link-note"></select><p id="link-note" class="field-note">Hold Ctrl or ⌘ to select multiple clues.</p>
-    <label class="used-toggle"><input id="clue-used" type="checkbox"><span class="check-ui"></span><span><strong>Used</strong><small>I have acted on or completed this clue</small></span></label>
-    <div class="dialog-actions"><button id="delete-clue" class="delete-button" type="button" hidden>Delete clue</button><span></span><button class="quiet-button" value="cancel" type="submit">Cancel</button><button class="primary-button" id="save-clue" value="save" type="submit">Save clue</button></div>
-  </form></dialog>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <p id="notice" role="status" hidden></p>
+  <dialog id="photo" aria-label="Full-size image">
+    <img alt="">
+    <form method="dialog"><button class="primary">Close image</button></form>
+  </dialog>
 </body>
 </html>
