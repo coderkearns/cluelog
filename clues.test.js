@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { addTopic, CARD, cleanClue, clueFromFilters, connections, filterTerm, layout, matches, parseQuery, renameTextLinks } from "./clues.js";
+import { addTopic, CARD, cleanClue, clueFromFilters, connections, filterTerm, layout, matches, parseQuery, renameTextLinks, sharedLabels } from "./clues.js";
 
 const clue = cleanClue({ id: "one", title: "The blue door", text: "A portrait points east", topics: ["doors", "Mail Room"], location: "West Gallery", used: true });
 const finds = (query, linked) => matches(clue, parseQuery(query), linked);
@@ -91,6 +91,19 @@ describe("links", () => {
   });
 });
 
+describe("shared labels", () => {
+  const clues = [
+    cleanClue({ id: "a", title: "A", topics: ["Safes", "dates"], location: "Study" }),
+    cleanClue({ id: "b", title: "B", topics: ["safes"], location: "study" }),
+    cleanClue({ id: "c", title: "C", topics: ["keys"] }),
+    cleanClue({ id: "d", title: "D" })
+  ];
+  test("groups clues by topic or location, ignoring case, blanks and unshared values", () => {
+    expect(sharedLabels(clues, "topics")).toEqual([{ id: "topics:safes", field: "topics", name: "Safes", clues: ["a", "b"] }]);
+    expect(sharedLabels(clues, "location")).toEqual([{ id: "location:study", field: "location", name: "Study", clues: ["a", "b"] }]);
+  });
+});
+
 describe("untrusted clue data", () => {
   test("survives missing and wrong fields", () => {
     const cleaned = cleanClue({ title: " ", topics: "doors", links: [1, "a"], images: ["https://evil.test/x.png", "data:image/png;base64,AA=="], used: "no" });
@@ -99,7 +112,7 @@ describe("untrusted clue data", () => {
   });
 });
 
-describe("map layout", () => {
+describe("board layout", () => {
   const overlaps = placed => {
     const spots = [...placed.values()];
     return spots.some((a, i) => spots.slice(i + 1).some(b => Math.abs(a.x - b.x) < CARD.width && Math.abs(a.y - b.y) < CARD.height));

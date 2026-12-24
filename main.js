@@ -1,12 +1,12 @@
 import { addTopic, clueFromFilters, connections, filterTerm, findByTitle, fold, matches, parseQuery, renameTextLinks, TEXT_LINK } from "./clues.js";
 import { backupFile, loadClues, reviveClue, writeClues } from "./db.js";
-import { createMap } from "./map.js";
+import { createBoard } from "./board.js";
 import { autofill, colorTopics, h, imageUrl, search, tagField, wallColor } from "./ui.js";
 
 const $ = id => document.getElementById(id);
 const query = $("search"), pane = $("pane"), photo = $("photo");
 const otherTabs = new BroadcastChannel("cluelog");
-const map = createMap($("map"), id => openClue(id));
+const board = createBoard($("board"), id => openClue(id), toggleFilter);
 
 let clues = [], linked = new Map(), view = "plan", openId = null, editing = false, dirty = false, noticeTimer;
 
@@ -48,7 +48,7 @@ async function store(changed, removedId) {
   return true;
 }
 
-/* Clues and map */
+/* Clues and bulletin board */
 
 function render() {
   const focused = document.activeElement?.id;
@@ -58,12 +58,12 @@ function render() {
   document.body.classList.toggle("reading", editing || openId !== null);
   $("clear-search").hidden = !query.value;
   $("plan").hidden = view !== "plan";
-  $("map").hidden = view !== "map";
+  $("board").hidden = view !== "board";
   $("show-plan").setAttribute("aria-pressed", view === "plan");
-  $("show-map").setAttribute("aria-pressed", view === "map");
+  $("show-board").setAttribute("aria-pressed", view === "board");
 
-  if (view === "map" && clues.length) map.draw(clues, linked, new Set(found.map(clue => clue.id)), openId);
-  if (!clues.length) { $("plan").hidden = false; $("map").hidden = true; }
+  if (view === "board" && found.length) board.draw(found, linked, openId);
+  if (!found.length) { $("plan").hidden = false; $("board").hidden = true; }
   $("plan").replaceChildren(...(found.length ? found.toReversed().map(room) : [emptyPlan()]));
   if (!editing) showPane();
   if (focused) $(focused)?.focus({ preventScroll: true });
@@ -111,7 +111,7 @@ function openClue(id) {
   openId = id;
   render();
   pane.scrollTop = 0;
-  if (view === "map" && id) map.reveal(id);
+  if (view === "board" && id) board.reveal(id);
   pane.querySelector("h2").focus({ preventScroll: true });
 }
 
@@ -121,7 +121,7 @@ function closePane() {
   editing = dirty = false;
   openId = null;
   render();
-  $(`${view === "map" ? "card" : "open"}-${id}`)?.focus({ preventScroll: true });
+  $(`${view === "board" ? "card" : "open"}-${id}`)?.focus({ preventScroll: true });
 }
 
 function showPane() {
@@ -161,17 +161,19 @@ function showPhoto(image) {
   photo.showModal();
 }
 
-function filterButton(field, value, count, label = value) {
+function toggleFilter(field, value) {
   const term = filterTerm(field, value);
+  query.value = (query.value.includes(term) ? query.value.replace(term, "") : `${query.value} ${term}`).replace(/\s+/g, " ").trim();
+  render();
+}
+
+function filterButton(field, value, count, label = value) {
   return h("button", {
     type: "button",
     className: field === "topic" ? "filter swatch" : "filter",
     style: `--wall:${wallColor(field === "topic" ? value : "")}`,
-    "aria-pressed": query.value.includes(term),
-    onclick: () => {
-      query.value = (query.value.includes(term) ? query.value.replace(term, "") : `${query.value} ${term}`).replace(/\s+/g, " ").trim();
-      render();
-    }
+    "aria-pressed": query.value.includes(filterTerm(field, value)),
+    onclick: () => toggleFilter(field, value)
   }, label, count !== undefined && h("small", {}, count));
 }
 
@@ -397,7 +399,7 @@ $("search-form").addEventListener("submit", event => event.preventDefault());
 $("clear-search").addEventListener("click", clearSearch);
 $("add").addEventListener("click", () => editClue());
 $("show-plan").addEventListener("click", () => { view = "plan"; render(); });
-$("show-map").addEventListener("click", () => { view = "map"; render(); });
+$("show-board").addEventListener("click", () => { view = "board"; render(); });
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !photo.open && !event.defaultPrevented && (editing || openId)) closePane();
 });

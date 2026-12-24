@@ -7,7 +7,7 @@ Use it at **https://coderkearns.github.io/cluelog/**
 - **Clues** have a title and, if you want them, details, images, topics, where you learned it, links to other clues, and a "used" checkbox. Add images from files or paste a screenshot.
 - **Links** go both ways. Pick clues under "Linked clues", or type `[[` in the details to link one by title. Renaming a clue updates those links.
 - **Clues view** shows each clue as a room. The wall colour is its first topic, and each doorway is a linked clue.
-- **Map view** shows how clues connect. Drag to move, scroll or pinch to zoom.
+- **Bulletin board** strings together clues that are linked, share a topic, or were learned at the same place. Tick which of those to show. Search filters apply here too, and clicking a topic or location label filters by it. Drag to move, scroll or pinch to zoom.
 
 ## Search
 

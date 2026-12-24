@@ -84,6 +84,19 @@ export function connections(clues) {
   return linked;
 }
 
+// Topics or locations that at least two clues share, each pinned to the board as one label.
+export function sharedLabels(clues, field) {
+  const labels = new Map();
+  for (const clue of clues) {
+    for (const name of [clue[field]].flat().filter(Boolean)) {
+      const id = `${field}:${fold(name)}`;
+      if (!labels.has(id)) labels.set(id, { id, field, name, clues: [] });
+      labels.get(id).clues.push(clue.id);
+    }
+  }
+  return [...labels.values()].filter(label => label.clues.length > 1);
+}
+
 export function renameTextLinks(text, from, to) {
   return text.replace(TEXT_LINK, (whole, title) => fold(title) === fold(from) ? `[[${to}]]` : whole);
 }
@@ -107,7 +120,7 @@ export function cleanClue(raw) {
 export const CARD = { width: 172, height: 136 };
 
 // Force-directed placement for linked clues, with unlinked clues in rows underneath. Deterministic.
-export function layout(ids, edges) {
+export function layout(ids, edges, tall = false) {
   const spread = 205, stepX = CARD.width + 36, stepY = CARD.height + 36;
   const linked = new Set(edges.flat());
   const nodes = ids.filter(id => linked.has(id)).map((id, i) => {
@@ -118,7 +131,8 @@ export function layout(ids, edges) {
   const eachPair = visit => nodes.forEach((a, i) => { for (let j = i + 1; j < nodes.length; j++) visit(a, nodes[j]); });
 
   for (let heat = spread; heat > 2; heat *= 0.975) {
-    for (const node of nodes) { node.dx = -node.x * 0.4; node.dy = -node.y * 0.4; }
+    // A stronger vertical pull spreads the clues sideways, to fill a wide screen.
+    for (const node of nodes) { node.dx = -node.x * (tall ? 0.4 : 0.3); node.dy = -node.y * (tall ? 0.4 : 1.2); }
     const push = (a, b, force) => {
       const x = a.x - b.x, y = a.y - b.y, distance = Math.hypot(x, y) || 1, pull = force(distance) / distance;
       a.dx += x * pull; a.dy += y * pull; b.dx -= x * pull; b.dy -= y * pull;

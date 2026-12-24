@@ -80,7 +80,7 @@ h1 { font-size: 1.7rem; font-weight: 400; white-space: nowrap; padding-top: .18e
 /* Floor plan */
 
 main { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; min-height: 0; }
-#plan, #map {
+#plan, #board {
   background: var(--blueprint) repeating-linear-gradient(#ffffff0d 0 1px, transparent 1px 28px);
   background-image: repeating-linear-gradient(#ffffff0d 0 1px, transparent 1px 28px), repeating-linear-gradient(90deg, #ffffff0d 0 1px, transparent 1px 28px);
 }
@@ -122,14 +122,15 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; min-height: 0
 .empty { grid-column: 1 / -1; justify-self: center; max-width: 30rem; margin-top: 12vh; padding: 2.5rem; border: 2px dashed var(--faint); display: grid; gap: 1rem; justify-items: start; background: var(--blueprint); }
 .empty h2 { font-size: 1.7rem; }
 
-/* Map */
+/* Bulletin board */
 
-#map { position: relative; overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
-#map:active { cursor: grabbing; }
+#board { position: relative; overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
+#board:active { cursor: grabbing; }
 .world { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; }
 .world svg { position: absolute; width: 1px; height: 1px; overflow: visible; }
 .world line { stroke: var(--faint); stroke-width: 2.5; }
-.world line.faded { opacity: .25; }
+.world line.topics { stroke: var(--wall); }
+.world line.location { stroke-dasharray: 8 7; }
 .world line.open { stroke: var(--signal); stroke-width: 4; }
 .card {
   position: absolute; translate: -50% -50%; padding: 0; overflow: hidden;
@@ -137,16 +138,21 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; min-height: 0
   background: var(--navy); border: 3px solid var(--wall); border-radius: 0;
 }
 .card:hover { background: var(--deep); }
-.card strong { flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: .4em .5em 0; border-bottom: .25em solid var(--wall); background: var(--wall); color: var(--deep); font-size: 1rem; line-height: 1.1; overflow: hidden; overflow-wrap: anywhere; }
+.card strong { flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: .4em .5em 0; border-bottom: .25em solid var(--wall); background: var(--wall); color: var(--deep); font-size: 1rem; line-height: 1.25; overflow: hidden; overflow-wrap: anywhere; }
 .card img { flex: 1; width: 100%; min-height: 0; object-fit: cover; }
 .card span { flex: 1; padding: .4em .5em; font: .95rem/1.25 "Alegreya Sans", sans-serif; overflow: hidden; overflow-wrap: anywhere; }
 .card em { position: absolute; right: 0; bottom: 0; padding: .35em .5em .15em; background: var(--deep); font-size: .85rem; font-style: normal; }
 .card.used img, .card.used span { opacity: .5; }
-.card.faded { opacity: .22; }
-.card[aria-current="true"] { outline: 4px solid var(--signal); outline-offset: 3px; opacity: 1; }
-.map-tools { position: absolute; left: 1.25rem; bottom: 1.25rem; display: flex; gap: .4rem; }
-.map-tools button { background: var(--navy); }
-.map-tools button:hover { background: var(--deep); }
+.card[aria-current="true"] { outline: 4px solid var(--signal); outline-offset: 3px; }
+.label { position: absolute; translate: -50% -50%; width: max-content; font-size: 1.05rem; overflow-wrap: anywhere; }
+.label.topics, .label.topics:hover { background: var(--wall); border-color: var(--wall); color: var(--deep); }
+.label.location { background: var(--blueprint); border: 2px dashed var(--faint); }
+.label:hover { text-decoration: underline; text-underline-offset: .2em; }
+.board-tools { position: absolute; inset: auto 1.25rem 1.25rem; display: flex; flex-wrap: wrap; gap: .4rem; pointer-events: none; }
+.board-tools > * { pointer-events: auto; }
+.kinds { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; padding: .3rem .9rem; background: var(--navy); border: 1px solid var(--rule); border-radius: 2px; cursor: default; }
+.board-tools button { background: var(--navy); }
+.board-tools button:hover { background: var(--deep); }
 
 /* Reading pane */
 
@@ -201,11 +207,13 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; min-height: 0
   h1 { margin-right: auto; font-size: 1.3rem; }
   header button { padding-inline: .6em; }
   #search-form { order: 1; flex-basis: 100%; max-width: none; }
+  .views { order: 1; flex-basis: 100%; }
+  .views button { flex: 1; }
   main { display: block; overflow-y: auto; }
   #plan { overflow: visible; padding: 1.1rem; }
-  #map { height: 100%; }
+  #board { height: 100%; }
   #pane { border-left: 0; border-top: 4px solid var(--chalk); padding: 1.25rem 1rem; }
-  #map:not([hidden]) + #pane { display: none; }
-  .reading #map + #pane { display: flex; position: fixed; z-index: 4; inset: 0; border: 0; background: var(--navy); }
+  #board:not([hidden]) + #pane { display: none; }
+  .reading #board + #pane { display: flex; position: fixed; z-index: 4; inset: 0; border: 0; background: var(--navy); }
   .form-bar { bottom: -1.25rem; margin: 0 -1rem -1.25rem; padding-inline: 1rem; }
 }
