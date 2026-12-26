@@ -405,7 +405,32 @@ $("add").addEventListener("click", () => editClue());
 $("show-plan").addEventListener("click", () => { view = "plan"; render(); });
 $("show-board").addEventListener("click", () => { view = "board"; render(); });
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && !photo.open && !event.defaultPrevented && (editing || openId)) closePane();
+  if (event.key === "Escape" && !photo.open && !event.defaultPrevented && (editing || openId)) return closePane();
+  if (editing && event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    $("editor").requestSubmit();
+    return;
+  }
+  if (photo.open || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  const typing = event.target.closest("input, textarea, select, [contenteditable=true]");
+  if (!typing && event.key === "/") {
+    event.preventDefault();
+    query.focus();
+  } else if (!typing && event.key.toLowerCase() === "n") {
+    event.preventDefault();
+    editClue();
+  } else if (!typing && event.key.toLowerCase() === "e" && openId && !editing) {
+    event.preventDefault();
+    editClue(byId(openId));
+  } else if (!typing && event.key === "1") {
+    event.preventDefault();
+    view = "plan";
+    render();
+  } else if (!typing && event.key === "2") {
+    event.preventDefault();
+    view = "board";
+    render();
+  }
 });
 window.addEventListener("beforeunload", event => { if (dirty) event.preventDefault(); });
 

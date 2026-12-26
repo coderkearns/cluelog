@@ -24,6 +24,18 @@ Plain words search the title, details, topics and location. Every term must matc
 
 **Add clue** starts the new clue with the filters you have set, such as its topics and location. Plain words are not copied.
 
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `/` | Focus search |
+| `N` | Add a clue |
+| `E` | Edit the open clue |
+| `1` / `2` | Show Clues / Bulletin board |
+| `Ctrl+Enter` / `Cmd+Enter` | Save a clue while editing |
+
+Letter, number, and slash shortcuts do not trigger while typing in a field.
+
 ## Your data
 
 Clues and images are stored in this browser with IndexedDB. Nothing is uploaded, and nothing syncs between devices. Clearing the site's data deletes your clues, so use **Save backup** now and then. **Load backup** adds the clues in the file and keeps the ones you already have.
